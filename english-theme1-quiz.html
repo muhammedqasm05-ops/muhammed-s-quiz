@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131f24">
+<title>English Theme 1 – Education quiz</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap');
+/* Design: chunky, game-like study app on a dark teal-navy base (Duolingo-style).
+   Memorable element = the 3D "keycap" buttons and the lecture path. Everything else stays quiet. */
+:root{
+  --bg:#131f24;--bg2:#0f181c;--surf:#1f2c33;--surf2:#26363f;--edge:#37464f;--edge2:#2a3a43;
+  --txt:#f1f7fb;--mut:#8fa6b2;
+  --green:#58cc02;--green-d:#46a302;--green-bg:#1c3a16;--green-t:#b8f28b;
+  --blue:#1cb0f6;--blue-d:#1899d6;
+  --amber:#ffb020;--amber-d:#d98e00;
+  --red:#ff5a5f;--red-d:#d23a40;--red-bg:#3d1c20;--red-t:#ffc2c4;
+  --purple:#b17cff;
+  --demo-bg:#0b1316;
+  --r:18px;
+}
+:root[data-theme="light"]{
+  --bg:#f6f9fb;--bg2:#ffffff;--surf:#ffffff;--surf2:#eef3f6;--edge:#d5e0e6;--edge2:#e4ecf0;
+  --txt:#1c2b33;--mut:#5f7683;--green-bg:#e2f8d0;--green-t:#2c6a00;--red-bg:#ffe3e4;--red-t:#a3262c;--demo-bg:#dfe7ec;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:"Nunito","Segoe UI",system-ui,sans-serif;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3,p{margin:0}
+.hidden{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+
+/* ---------- shared chunky button ---------- */
+.key{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font-weight:800;font-size:15px;letter-spacing:.2px;
+  background:var(--surf);border:2px solid var(--edge);border-bottom-width:5px;color:var(--txt);transition:transform .08s,border-bottom-width .08s,filter .15s;text-decoration:none;user-select:none}
+.key:hover{filter:brightness(1.08)}
+.key:active:not([disabled]){transform:translateY(3px);border-bottom-width:2px}
+.key[disabled]{opacity:.45;cursor:default}
+.key.go{background:var(--green);border-color:var(--green-d);color:#10300a}
+.key.blue{background:var(--blue);border-color:var(--blue-d);color:#042a3d}
+.key.bad{background:var(--red);border-color:var(--red-d);color:#3a0a0d}
+.key.big{padding:15px 28px;font-size:17px;border-radius:16px}
+.key.sq{padding:10px 14px;min-width:50px}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:12px 18px;max-width:1280px;margin:0 auto;width:100%}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--green);border-bottom:4px solid var(--green-d);display:grid;place-items:center;font-weight:900;font-size:22px;color:#10300a;flex:none}
+.title{font-weight:900;font-size:20px;letter-spacing:.2px}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:16px;padding:6px 12px;border-radius:12px}
+.chip.fire{color:var(--amber)}.chip.star{color:var(--blue)}
+.ibtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:18px;border:2px solid var(--edge);border-bottom-width:4px;background:var(--surf)}
+.ibtn:active{transform:translateY(2px);border-bottom-width:2px}
+
+/* ---------- home: learning path ---------- */
+.home{min-height:100vh;display:flex;flex-direction:column}
+.hero{max-width:640px;margin:8px auto 0;padding:10px 20px;text-align:center}
+.hero h1{font-size:34px;font-weight:900;line-height:1.15}
+.hero p{color:var(--mut);margin-top:10px;font-size:17px;line-height:1.5}
+.path{max-width:420px;margin:26px auto 30px;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 20px}
+.node{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;width:100%}
+.node:nth-child(4n+2){transform:translateX(-46px)}
+.node:nth-child(4n+3){transform:translateX(-12px)}
+.node:nth-child(4n+4){transform:translateX(40px)}
+.disc{width:92px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:900;color:#fff;
+  background:var(--c,var(--green));border-bottom:9px solid var(--cd,var(--green-d));transition:transform .1s,border-bottom-width .1s;position:relative}
+.node:not(.lock) .disc:hover{filter:brightness(1.07)}
+.node:not(.lock) .disc:active{transform:translateY(5px);border-bottom-width:4px}
+.node.lock .disc{background:var(--surf2);border-bottom-color:var(--edge);color:var(--mut);cursor:default}
+.node .nm{font-weight:800;font-size:16px;text-align:center}
+.node .sb{font-size:13px;color:var(--mut);margin-top:-6px}
+.start{position:absolute;top:-30px;background:var(--surf);border:2px solid var(--edge);border-bottom-width:4px;padding:5px 12px;border-radius:12px;font-weight:900;font-size:14px;color:var(--green);animation:bob 1.4s ease-in-out infinite}
+.start:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--edge)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.pring{position:absolute;inset:-8px;border-radius:50%;pointer-events:none}
+.homefoot{max-width:560px;margin:auto auto 40px;padding:0 20px;text-align:center;color:var(--mut);font-size:14px;display:flex;flex-direction:column;gap:12px;align-items:center}
+
+/* ---------- quiz ---------- */
+.quiz{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.qtop{display:flex;align-items:center;gap:14px;padding:12px 18px;max-width:1280px;margin:0 auto;width:100%}
+.x{font-size:22px;color:var(--mut);padding:4px 8px;border-radius:10px}
+.x:hover{color:var(--txt)}
+.pbar{flex:1;height:18px;border-radius:12px;background:var(--surf2);overflow:hidden;position:relative}
+.pbar i{display:block;height:100%;width:0;border-radius:12px;background:var(--green);transition:width .5s cubic-bezier(.3,.7,.2,1);position:relative}
+.pbar i:after{content:"";position:absolute;left:10px;right:10px;top:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);gap:18px;padding:6px 18px 14px;max-width:1280px;margin:0 auto;width:100%}
+.demo{position:relative;background:var(--demo-bg);border:2px solid var(--edge);border-bottom-width:5px;border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.camwrap{position:relative;width:100%;flex:1;min-height:0;overflow:hidden}
+.cam{position:absolute;left:0;top:0;width:1456px;height:819px;transform-origin:0 0;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.stage{position:absolute;inset:0;transition:filter .5s,opacity .5s}
+.demo.idle .stage{filter:blur(8px) saturate(.6);opacity:.3}
+.idlemsg{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--txt);text-align:center;padding:20px;transition:opacity .35s;z-index:5}
+.idlemsg b{display:block;font-size:24px;font-weight:900;margin-bottom:6px}
+.idlemsg span{color:var(--mut);font-size:16px}
+.demo:not(.idle) .idlemsg{opacity:0}
+.caption{position:absolute;left:50%;bottom:64px;transform:translateX(-50%) translateY(10px);max-width:88%;background:#000d;color:#fff;border-radius:14px;padding:10px 18px;font-size:18px;font-weight:800;opacity:0;transition:.25s;z-index:60;text-align:center;line-height:1.3;pointer-events:none}
+.caption.on{opacity:1;transform:translateX(-50%)}
+.resbar{padding:12px 16px;font-size:15px;font-weight:800;border-top:2px solid var(--edge2);min-height:48px;display:flex;align-items:center;background:var(--surf);transition:background .25s;color:var(--mut)}
+.resbar.ok{background:var(--green-bg);color:var(--green-t)}
+.resbar.bad{background:var(--red-bg);color:var(--red-t)}
+.dclose{display:none;position:absolute;top:10px;right:10px;z-index:80}
+.demo.modal .dclose{display:inline-flex}
+
+.cursor{position:absolute;left:0;top:0;width:26px;height:26px;z-index:90;pointer-events:none;transition:left .6s cubic-bezier(.45,.05,.25,1),top .6s cubic-bezier(.45,.05,.25,1);filter:drop-shadow(1px 2px 2px rgba(0,0,0,.5))}
+.cursor.fast{transition-duration:.3s}
+.cursor svg{width:26px;height:26px;display:block}
+.ripple{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:3px solid rgba(28,176,246,.95);z-index:89;pointer-events:none;animation:rip .5s ease-out forwards}
+@keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(3.4);opacity:0}}
+.ring{outline:3px solid #ffb020!important;outline-offset:2px;border-radius:4px}
+
+/* question pane */
+.qpane{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:2px 4px 8px 2px}
+.qhead{font-size:25px;font-weight:900;line-height:1.3}
+.qmeta{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;font-weight:800}
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--surf);border:2px solid var(--edge);border-bottom-width:5px;border-radius:16px;padding:13px 16px;line-height:1.35;font-size:17px;font-weight:700;transition:transform .08s,border-color .15s,background .15s}
+.opt:not([disabled]):hover{background:var(--surf2)}
+.opt:not([disabled]):active{transform:translateY(3px);border-bottom-width:2px}
+.opt .l{flex:none;width:32px;height:32px;border-radius:10px;border:2px solid var(--edge);display:grid;place-items:center;font-weight:900;font-size:15px;color:var(--mut)}
+.opt.right{border-color:var(--green);background:var(--green-bg);color:var(--green-t)}
+.opt.right .l{background:var(--green);border-color:var(--green);color:#10300a}
+.opt.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red-t)}
+.opt.wrong .l{background:var(--red);border-color:var(--red);color:#3a0a0d}
+.opt.dim{opacity:.5}
+.opt[disabled]{cursor:default}
+.fb{border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:12px;animation:up .3s;border:2px solid transparent}
+.fb.bad{background:var(--red-bg);border-color:var(--red);color:var(--red-t)}
+.fb.ok{background:var(--green-bg);border-color:var(--green);color:var(--green-t)}
+.fb.info{background:var(--surf);border-color:var(--edge)}
+.fb b.t{font-size:19px;font-weight:900;display:block;margin-bottom:2px}
+.fb .why{font-size:16px;line-height:1.45}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* bottom nav */
+.nav{border-top:2px solid var(--edge2);background:var(--bg2)}
+.navin{max-width:1280px;margin:0 auto;padding:12px 18px;display:flex;gap:10px;align-items:center}
+.navin .mid{flex:1;display:flex;gap:10px;justify-content:center}
+.mark.on{color:var(--amber);border-color:var(--amber-d)}
+
+/* results */
+.score{font-size:64px;font-weight:900;line-height:1;color:var(--green)}
+.card{background:var(--surf);border:2px solid var(--edge);border-bottom-width:5px;border-radius:var(--r);padding:18px}
+.rlist{display:flex;flex-direction:column;gap:12px}
+.ritem .rq{font-weight:800;font-size:16px;margin-bottom:6px}
+.ritem .ra{color:var(--mut);font-size:14.5px;line-height:1.5}
+.ritem .ra b{color:var(--green)}.ritem .ra s{color:var(--red)}
+.sec{font-weight:900;font-size:18px;margin:6px 0 -4px}
+
+/* ad */
+.ad{position:fixed;inset:0;background:#05090b;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:14px;color:#f1f7fb}
+.ad .vwrap{position:relative;width:min(100%,1100px);max-height:72vh;border-radius:18px;overflow:hidden;background:#000;display:flex;justify-content:center;border:2px solid #37464f}
+.ad video{max-width:100%;max-height:72vh;display:block}
+.ad .tag{position:absolute;left:12px;top:12px;background:#000b;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:800}
+.ad .skip{position:absolute;right:12px;bottom:14px;background:#000c;border:2px solid #fff6;border-radius:12px;padding:8px 16px;font-size:15px;font-weight:800;color:#fff}
+.ad .skip[disabled]{opacity:.75}
+.ad .track{position:absolute;left:0;right:0;bottom:0;height:4px;background:#fff3}
+.ad .track i{display:block;height:100%;width:0;background:var(--amber)}
+.ad .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* portrait phones: demo = full-screen overlay */
+@media (max-width:860px) and (orientation:portrait){
+  .hero h1{font-size:28px}
+  .split{grid-template-columns:1fr;padding:4px 12px 10px}
+  .qhead{font-size:21px}
+  .demo{position:fixed;inset:0;z-index:100;border-radius:0;border:0;transform:translateY(105%);transition:transform .45s cubic-bezier(.3,.7,.2,1);background:var(--demo-bg)}
+  .demo.show{transform:none}
+  .dclose{display:inline-flex}
+  .demo:not(.modal) .dclose{display:none}
+  .caption{font-size:15px;bottom:60px}
+  .idlemsg{display:none}
+  .navin{padding:10px 12px}.key{padding:11px 14px}
+  .navin .key .tx{display:none}
+}
+@media (max-width:860px) and (orientation:landscape){
+  .split{grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr);gap:10px;padding:4px 10px 8px}
+  .qhead{font-size:18px}.opt{padding:9px 12px;font-size:15px}
+}
+
+.stage img.f{position:absolute;display:block;opacity:0;transition:opacity .35s;user-select:none;-webkit-user-drag:none}
+.stage{background:#fff}
+.hl{position:absolute;border:3px solid #ffb020;border-radius:6px;box-shadow:0 0 0 4px #ffb02044,0 0 18px #ffb02088;z-index:80;pointer-events:none;animation:hlp .9s ease-in-out infinite alternate}
+@keyframes hlp{from{box-shadow:0 0 0 2px #ffb02055,0 0 8px #ffb02066}to{box-shadow:0 0 0 7px #ffb02033,0 0 22px #ffb020aa}}
+
+.disc-note{margin-top:14px;font-size:13px;line-height:1.4;color:var(--mut);background:#ffffff0d;border:1px solid #ffffff1a;border-radius:12px;padding:8px 12px}
+.disc-note{margin-bottom:22px}
+
+/* ================= Apple-style polish: soft depth, glass bars, spring motion ================= */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);--r:20px;
+  --glass:rgba(24,36,42,.66);--shadow:0 1px 2px rgba(0,0,0,.18),0 12px 32px -12px rgba(0,0,0,.45)}
+:root[data-theme="light"]{--glass:rgba(255,255,255,.72);--shadow:0 1px 2px rgba(20,40,50,.08),0 14px 34px -14px rgba(20,40,50,.25)}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;letter-spacing:-.011em}
+h1,h2,h3,.title,.qhead,.nm{letter-spacing:-.025em;font-weight:700}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1200px 600px at 50% -10%,color-mix(in srgb,var(--blue) 14%,transparent),transparent 70%),var(--bg)}
+
+/* glass top bars */
+.top,.qtop{position:sticky;top:0;z-index:40;backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);background:var(--glass);border-bottom:1px solid color-mix(in srgb,var(--edge) 55%,transparent);max-width:none;padding:12px max(18px,calc((100% - 1280px)/2 + 18px))}
+.ibtn{border-radius:12px;transition:transform .35s var(--spring),background .2s}
+.ibtn:active{transform:scale(.9)}
+
+/* softer, calmer buttons (keep the 3D hint, less chunky) */
+.key{border-radius:16px;border-width:1.5px;border-bottom-width:4px;font-weight:700;transition:transform .35s var(--spring),border-bottom-width .12s,filter .2s,box-shadow .3s var(--ease);box-shadow:var(--shadow)}
+.key:hover{transform:translateY(-1px)}
+.key:active{transform:translateY(2px) scale(.985);border-bottom-width:2px}
+.opt{border-radius:18px;transition:transform .35s var(--spring),background .25s,border-color .25s,opacity .3s,box-shadow .3s var(--ease);box-shadow:var(--shadow)}
+.opt:not(:disabled):hover{transform:translateY(-2px)}
+.opt:not(:disabled):active{transform:scale(.98)}
+.card,.fb,.resbar{border-radius:var(--r);box-shadow:var(--shadow)}
+.stage,.demo{border-radius:22px}
+.pbar{border-radius:99px;overflow:hidden}.pbar i{transition:width .7s var(--ease)}
+
+/* ---- screen transitions ---- */
+#app{transition:opacity .17s ease,transform .17s ease,filter .17s ease}
+#app.leaving{opacity:0;transform:scale(.985) translateY(6px);filter:blur(6px)}
+#app.dimmed{opacity:.0;filter:blur(10px);transform:scale(.97);transition-duration:.6s}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px) scale(.99);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#app>*{animation:viewIn .6s var(--ease) both}
+.disc,.node{animation:rise .7s var(--ease) both}
+.node:nth-child(1){animation-delay:.05s}.node:nth-child(2){animation-delay:.1s}.node:nth-child(3){animation-delay:.15s}.node:nth-child(4){animation-delay:.2s}
+.node:nth-child(5){animation-delay:.25s}.node:nth-child(6){animation-delay:.3s}.node:nth-child(7){animation-delay:.35s}.node:nth-child(8){animation-delay:.4s}
+.qhead{animation:rise .55s var(--ease) both}
+.opt{animation:rise .6s var(--ease) both}
+.opt:nth-of-type(1){animation-delay:.05s}.opt:nth-of-type(2){animation-delay:.1s}.opt:nth-of-type(3){animation-delay:.15s}.opt:nth-of-type(4){animation-delay:.2s}.opt:nth-of-type(5){animation-delay:.25s}
+.fb{animation:rise .5s var(--spring) both}
+.resbar{transition:background .3s,color .3s}
+
+/* ---- ad: fades up from the dimmed quiz, fades out into the results ---- */
+.ad{opacity:0;transition:opacity .7s var(--ease),backdrop-filter .7s;background:rgba(5,9,11,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.ad.in{opacity:1}
+.ad.out{opacity:0;pointer-events:none}
+.ad .vwrap{transform:scale(.94) translateY(18px);opacity:0;transition:transform .9s var(--ease) .1s,opacity .9s var(--ease) .1s;box-shadow:0 30px 80px -20px #000}
+.ad.in .vwrap{transform:none;opacity:1}
+.ad.out .vwrap{transform:scale(1.03);opacity:0;transition-duration:.5s;transition-delay:0s}
+.ad .cta{transform:translateY(14px);opacity:0;transition:transform .9s var(--ease) .35s,opacity .9s var(--ease) .35s}
+.ad.in .cta{transform:none;opacity:1}
+.ad .skip{backdrop-filter:blur(10px);transition:opacity .4s,transform .35s var(--spring)}
+.ad .skip:not([disabled]){opacity:1;transform:scale(1.04)}
+
+@media (prefers-reduced-motion:reduce){#app>*,.disc,.node,.qhead,.opt,.fb{animation:none!important}}
+
+.cursor{transition-property:left,top,transform}
+.cursor.down{transform:scale(.8)}
+
+/* quiz page never scrolls; hidden demo panel can't be reached */
+html.inquiz,html.inquiz body{overflow:hidden;height:100%;overscroll-behavior:none}
+html.inquiz .quiz{position:fixed;inset:0;overflow:hidden}
+@media (max-width:860px) and (orientation:portrait){
+  .demo:not(.show){visibility:hidden;pointer-events:none;transition:transform .45s cubic-bezier(.3,.7,.2,1),visibility 0s .45s}
+  .demo.show{visibility:visible}
+}
+
+
+
+/* ---- English quiz additions ---- */
+.split{grid-template-columns:minmax(0,780px)!important;justify-content:center}
+.qpane{padding-bottom:24px}
+.dash{max-width:520px;margin:6px auto 0;display:flex;gap:18px;align-items:center;padding:16px 20px;background:var(--surf);border:2px solid var(--edge);border-bottom-width:5px;border-radius:var(--r);box-shadow:var(--shadow)}
+.dash .meta{display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-size:15px}.dash .meta em{font-style:normal;color:var(--amber);font-weight:800}
+.ringp{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--green) calc(var(--p)*1%),var(--surf2) 0)}
+.ringp span{width:64px;height:64px;border-radius:50%;background:var(--surf);display:grid;place-items:center;font-weight:900;font-size:18px}
+.dchip{margin-left:auto;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--surf2);color:var(--mut);font-weight:800}
+.dchip.d1{color:var(--green)}.dchip.d3{color:var(--amber)}.dchip.d4{color:var(--red)}
+.resbox{max-width:720px;margin:10px auto 40px;padding:0 18px}
+.top .key.sq{padding:8px 12px}
+.hero p{max-width:560px;margin-left:auto;margin-right:auto}
+.node .nm{padding:0 8px}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SEC=[
+["L","Listening","Freshers’ week","🎧","#1cb0f6","#1899d6"],
+["S","Speaking","Systems of education","🗣","#58cc02","#46a302"],
+["G","Grammar","Defining, tenses, imperatives","✏","#ffb020","#d98e00"],
+["R","Reading","Life and research at university","📖","#b17cff","#8a57d6"],
+["W","Writing","A Personal Statement","📝","#ff5a5f","#d23a40"],
+["F","Clubs & Everyday English","Portfolio and asking about words","🎭","#12a38f","#0d7d6d"],
+["M","Final test","All 60 questions mixed","★","#e8478a","#bb3369"]];
+/* [section, level 1-4, question, CORRECT answer, [3 wrong answers], explanation] */
+const D=[
+["L",1,"“The ____ year in my country starts in October. All the university students go back then.” Which word fits?","academic",["bursar","campus","fresher"],"“Academic year” is the school or university year. Academic (adj) describes things connected with study."],
+["L",1,"A university student in the first year is called a ____.","fresher",["graduate","lecturer","dean"],"A fresher is a first-year student. That is why the theme is called Freshers’ week."],
+["L",2,"In Mrs Pinner’s talk, what is the campus?","The university buildings","Money for a course|Things to help with studying|Accommodation for students on campus".split("|"),"The campus is the university buildings, such as faculty buildings, the library and the Students’ Union."],
+["L",2,"What are “fees”?","Money for a course","Things to help with studying|A place to go if you have problems|A special place for students".split("|"),"Fees are the money you pay for a course of study."],
+["L",2,"What is the Welfare Office?","A place to go if you have problems","Money for a course|The university buildings|Accommodation for students on campus".split("|"),"The Welfare Office is the place students go to when they have problems."],
+["L",2,"What does JCR stand for?","Junior Common Room","Junior Campus Resources|Joint Course Register|Junior College Residence".split("|"),"JCR is the Junior Common Room. SCR is the Senior Common Room."],
+["L",2,"What is a hall of residence?","Accommodation for students on campus","A large room for lectures|A place with many different restaurants|A building for the library".split("|"),"A hall of residence is where students live, which is accommodation on campus."],
+["L",1,"On the Greenhill University staff list, who is the Dean of Education?","Peter Beech","Pat Pinner|Ben Hill|Tim Mills".split("|"),"Peter Beech is the Dean of Education. A dean is responsible for a faculty."],
+["L",3,"Which phrase can introduce a definition when someone speaks?","“That means …”","“By the way …”|“On the other hand …”|“I’m sorry …”".split("|"),"Speakers often say “That means …”, “That’s …”, “I mean …” or “In other words, …” before a definition."],
+["L",3,"Which pair is matched correctly?","Deadline: the time to give in an assignment","Tutorial: academic magazines|Journals: a small discussion|Assignment: reading articles".split("|"),"A deadline is the time to give in an assignment. A tutorial is a small discussion and journals are academic magazines."],
+
+["S",1,"“Is education ____ in your country? Yes, up to the age of 16.”","compulsory","mixed|residential|tertiary".split("|"),"Compulsory means you must do it. Education is compulsory up to 16 in Britain."],
+["S",1,"How many kinds of school are there in Britain in the talk?","Four: nursery, primary, secondary and sixth form","Two|Three|Five".split("|"),"Britain has four kinds of school: nursery, primary, secondary and sixth form."],
+["S",2,"How old are children at nursery school?","Between three and five","Between five and eleven|Between eleven and sixteen|Between sixteen and eighteen".split("|"),"Nursery school is for young children aged three to five."],
+["S",2,"How long does primary school last?","Six years","Four years|Five years|Seven years".split("|"),"Children go to primary school at four or five and stay for six years. Secondary school lasts five years."],
+["S",2,"At what age do British children take GCSE exams?","16","11|14|18".split("|"),"Children take exams called GCSEs at the age of 16. A levels are at 18."],
+["S",2,"What does GCSE mean?","General Certificate of Secondary Education","General Course of Study Examination|Great Certificate for School Education|Graduate Certificate of Secondary Exams".split("|"),"GCSE is an abbreviation of General Certificate of Secondary Education."],
+["S",3,"Why is it called “sixth form”?","Because it starts with the sixth year of secondary school","Because it lasts six years|Because pupils are six forms tall|Because it is the sixth kind of school".split("|"),"Secondary school lasts five years, so sixth form starts with the sixth year."],
+["S",2,"About what percentage of British teenagers go on to university?","50 per cent","10 per cent|25 per cent|90 per cent".split("|"),"After GCSEs or A levels you can leave school, but about 50 per cent of British teenagers go on to university."],
+["S",1,"Which verb do we use with exams? “Do you ____ an exam or make an exam?”","take","make|do|put".split("|"),"We use the verb take with exams (and do with assignments)."],
+["S",3,"What is the best organization for a talk about education?","General facts first, then personal experiences","Personal experiences first, then general facts|Only personal experiences|Latest event first, earliest last".split("|"),"Skills Check: give general facts, then personal experiences. Inside each part, go in chronological order."],
+
+["G",1,"“A food court is ____ with many different restaurants.”","a place","a person|a machine|a text".split("|"),"We define a noun with a general word plus more information: a food court is a place with many different restaurants."],
+["G",2,"Which definition is correct?","An article is a text in a newspaper, journal or on the Internet.","An article is a machine with food and drinks.|An article is a list of days and times.|An article is a person in charge of a faculty.".split("|"),"An article is a text in a newspaper, journal or on the Internet."],
+["G",2,"Complete: “Research means ____ information in books or on the Internet.”","finding","find|found|to find".split("|"),"To define an action, we use means / is plus a verb in the gerund (-ing): research means finding."],
+["G",3,"Which sentence defines “socializing” correctly?","Socializing is meeting people in your free time.","Socializing is meet people in your free time.|Socializing means to meeting people free time.|Socializing are meeting people at work.".split("|"),"Pattern: subject + is + gerund + more information."],
+["G",3,"In “School isn’t compulsory after 16”, what is the complement?","compulsory","School|isn’t|after 16".split("|"),"The words after the verb be are called the complement."],
+["G",2,"Which sentence is correct?","I didn’t leave school at 16.","I didn’t left school at 16.|I not leave school at 16.|I wasn’t leave school at 16.".split("|"),"In the past simple negative we use didn’t + the base verb: didn’t leave."],
+["G",1,"“The exams ____ easy at 16.” (past simple of be)","were","was|are|did be".split("|"),"The past simple of be is was (I, he, she, it) and were (we, you, they). Exams is plural, so were."],
+["G",2,"How do we make a negative imperative?","With the auxiliary Don’t","With the word Not at the end|With Doesn’t|With Isn’t".split("|"),"Imperatives have no subject. The negative is made with Don’t, for example Don’t worry!"],
+["G",2,"Which time phrase tells you the sentence is about the past?","At one time,","Nowadays,|Currently,|At the present time,".split("|"),"At one time, In the past, Last week and Yesterday refer to the past. Now, Nowadays and Currently refer to the present."],
+["G",3,"Which tense do we use for actions happening at this time (but perhaps not at this moment)?","Present continuous: I am studying Biology.","Present simple: I study Biology.|Past simple: I studied Biology.|Imperative: Study Biology.".split("|"),"The present continuous (am / is / are + -ing) shows actions happening now, such as I am studying."],
+
+["R",2,"In a website address, what does “.ac” show?","An academic website, probably a university","A commercial shop|A private website|A government office".split("|"),"The domain .ac means an academic website, probably a university."],
+["R",2,"What is a search engine?","A program which finds websites and webpages","A program which damages documents|A way of protecting your computer|A connection between two Internet documents".split("|"),"A search engine, such as Google, finds websites and webpages."],
+["R",2,"What is a virus?","A program which damages computer documents or programs","A set of webpages|An entrance to a set of resources|One page on a website".split("|"),"A virus is a program which damages computer documents or programs."],
+["R",2,"What is “primary research”?","Doing an experiment yourself and recording the results","Reading books in the library|Looking at websites only|Copying other people’s ideas".split("|"),"Primary means first. Secondary research is finding out about other people’s research in a library or on the Internet."],
+["R",1,"How much private study should you do for every hour of lectures?","At least two hours","About ten minutes|Exactly one hour|Five hours every day".split("|"),"The text advises: spend at least two hours on private study for every hour of lectures."],
+["R",2,"What does “extracurricular” mean?","After lectures, such as social clubs","During exams only|Very difficult|Done by lecturers".split("|"),"Extracurricular activities happen after lectures, for example joining social clubs."],
+["R",2,"What does the writer say you should try first for research?","The library","Wikipedia|A commercial website|A private site".split("|"),"The library first: the information is organized, it is checked and the librarian can help you."],
+["R",3,"Which domains does the text call academic sites?","“.ac” and “.edu”","“.co.uk” and “.com”|A tilde (~)|Only “.org”".split("|"),"Look for academic sites (.ac and .edu). Avoid commercial sites (.co.uk and .com) and private sites (~)."],
+["R",2,"What is plagiarism?","Copying someone’s work","Writing in your own words|Recording your sources|Choosing three academic sources".split("|"),"Plagiarism is copying someone’s work. The word comes from Latin and means “steal or kidnap”."],
+["R",3,"What does the text say about taking information from sources?","Take notes, then use your own words to report the information","Cut and paste the best parts|Use one source only|Always start with Wikipedia".split("|"),"Use at least three academic sources, take notes and use your own words. Never use Wikipedia."],
+
+["W",1,"“You can ____ direct to the university of your choice.”","apply","collect|delete|print".split("|"),"You apply to a university by sending an application."],
+["W",2,"“The form asks for personal ____, such as name and address.”","details","levels|referees|statements".split("|"),"Personal details are information like your name, address and date of birth."],
+["W",2,"What is a referee on an application?","A teacher or other person who can write about your suitability","A kind of sports club|A person who completes the form for you|A qualification".split("|"),"A referee, for example a teacher, writes about whether you are suitable as a university student."],
+["W",2,"What do the five letters of TOWER stand for?","Think, Organize, Write, Edit, Rewrite","Talk, Observe, Write, Explain, Read|Think, Order, Work, Examine, Repeat|Type, Open, Write, End, Rest".split("|"),"TOWER: Think, Organize, Write, Edit, Rewrite. The first draft is writing for the writer."],
+["W",2,"What do you do in the Edit stage?","Check for mistakes in spelling, grammar and punctuation","Brainstorm ideas|Write the first draft|Write the final version".split("|"),"When you edit, you ask if the draft makes sense and check spelling, grammar and punctuation."],
+["W",1,"What goes in the first paragraph of a Personal Statement?","Personal details: name, age and nationality","Hobbies and interests|Qualifications|The conclusion".split("|"),"Each paragraph has one subject. The first paragraph gives your personal details."],
+["W",2,"Which course did Olivia Martins apply for?","BA Education (special interest: primary teaching)","BA Engineering|BA Psychology|BA Drama".split("|"),"Olivia applied for BA Education with a special interest in primary teaching."],
+["W",3,"Which word spells the long /iː/ sound with “ie”?","achieve","teach|degree|faculty".split("|"),"Teach uses ea, degree uses ee and faculty uses y. Achieve uses ie."],
+["W",2,"Which sentence is correct?","I like studying science.","I am like studying science.|I like study science.|I liking studying science.".split("|"),"We use the present simple for likes: I like + -ing."],
+["W",2,"Which sentence is correct?","I hope to become a doctor.","I hope becoming a doctor.|I hope become a doctor.|I am hope to become a doctor.".split("|"),"The pattern is hope + to + base verb, as in I hope to become a teacher."],
+
+["F",1,"When does the Drama Club meet?","At 3.45 every Tuesday in the Drama Studio","At 12.30 on Fridays|At 4.30 on Mondays|At 6 p.m. on Wednesdays".split("|"),"The Drama Club meets at 3.45 every Tuesday and finishes around 6 p.m."],
+["F",2,"What will the Drama Club’s next production be?","Ibsen’s A Doll’s House","Hamlet|Macbeth|Romeo and Juliet".split("|"),"The club puts on a play every semester. The next is Ibsen’s A Doll’s House."],
+["F",2,"Does the Drama Club audition for roles?","No, they just give people parts","Yes, everybody must audition|Yes, but only Year 3 students|Only good actors can join".split("|"),"We do not audition for the roles. We just give people parts."],
+["F",1,"Who is the Volleyball Club for?","Good players and complete beginners","Only good players|Only beginners|Only the volleyball team".split("|"),"Good players practise with the team and beginners learn the game and have fun."],
+["F",2,"When and where does the Volleyball Club meet?","Friday lunchtimes at 12.30 on the netball courts","Tuesdays at 3.45 in the Drama Studio|Mondays at 4.30 in Room 24|Fridays at 6 p.m. in the Sports Centre".split("|"),"The Volleyball Club meets for one hour at 12.30 on Fridays on the netball courts."],
+["F",1,"What must you wear at the Volleyball Club?","Sports clothes and trainers","Costumes|A university uniform|Formal clothes".split("|"),"You must wear sports clothes and trainers."],
+["F",2,"Where does the Geography Club meet?","Room 24, on the second floor","On the netball courts|In the Drama Studio|In the Resource Centre".split("|"),"The Geography Club meets for one hour in Room 24 on the second floor."],
+["F",2,"When do Geography Club meetings start?","4.30 p.m. on Mondays","3.45 p.m. on Tuesdays|12.30 on Fridays|4.30 p.m. on Fridays".split("|"),"Meetings start at 4.30 p.m. on Mondays."],
+["F",1,"Everyday English: “Does primary mean first?”","Yes. Primary means “first” and secondary means “second”","No. Primary means “last”|No. Primary means “best”|Yes, but secondary means “third”".split("|"),"Primary means first, so primary school is the first school after nursery."],
+["F",2,"Where does the Geography Club go on field trips?","Local areas of interest, for example nature reserves","To other countries|Only to the library|To the Sports Centre".split("|"),"The club goes on many field trips to local areas of interest, such as nature reserves."]
+];
+
+(function(){
+const LV={1:"Easy",2:"Medium",3:"Hard",4:"Very hard"},KEY="eng-theme1.v1";
+const Qs=[],cnt={};
+D.forEach(([s,d,q,ok,w,x])=>{cnt[s]=(cnt[s]||0)+1;Qs.push({id:s+String(cnt[s]).padStart(2,"0"),s,d,q,x,opts:[ok].concat(w)});});
+const bySec=id=>id==="M"?Qs:Qs.filter(q=>q.s===id);
+const $=(s,r=document)=>r.querySelector(s),root=$("#app");
+const el=h=>{const d=document.createElement("div");d.innerHTML=h.trim();return d.firstChild};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let P;try{P=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){P={}}
+P.lec=P.lec||{};P.marks=P.marks||{};P.days=P.days||[];P.theme=P.theme||"dark";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+document.documentElement.dataset.theme=P.theme;
+const day=d=>d.toISOString().slice(0,10);
+function markDay(){const t=day(new Date());if(P.days[P.days.length-1]!==t){P.days.push(t);P.days=P.days.slice(-400);save()}}
+function streak(){let n=0;const d=new Date(),has=x=>P.days.includes(day(x));if(!has(d))d.setDate(d.getDate()-1);while(has(d)){n++;d.setDate(d.getDate()-1)}return n}
+const themeBtn=()=>`<button class="ibtn themebtn" aria-label="Switch light or dark theme">${P.theme==="dark"?"☀":"☾"}</button>`;
+function toggleTheme(){P.theme=P.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=P.theme;save();document.querySelectorAll(".themebtn").forEach(b=>b.textContent=P.theme==="dark"?"☀":"☾")}
+let Z;
+/* ---------- router ---------- */
+function route(){
+  const h=location.hash.replace(/^#\/?/,"");let m;
+  document.documentElement.classList.toggle("inquiz",/^lec\//.test(h));
+  window.scrollTo(0,0);
+  if((m=/^lec\/(\w)/.exec(h))&&SEC.some(s=>s[0]===m[1]))startQuiz(m[1]);
+  else if(h==="saved")savedPage();
+  else home();
+}
+window.addEventListener("hashchange",route);
+/* ---------- home ---------- */
+function home(){
+  document.title="English Theme 1 – Education quiz";root.innerHTML="";
+  const nodes=SEC.map(([id,name,sub,gl,c,cd])=>{const n=bySec(id).length,pr=P.lec[id]||{};
+    const pct=pr.best!=null?Math.round(pr.best/pr.total*100):0;
+    const progress=pr.attempt&&pr.attempt.qids.some(i=>pr.attempt.ans[i]);
+    return{id,name,sub,gl,c,cd,n,pr,pct,progress,done:pr.best===pr.total&&pr.total>0}});
+  const next=nodes.find(n=>!n.done&&n.id!=="M")||nodes.find(n=>!n.done);
+  const cont=nodes.find(n=>n.progress)||next;
+  const avg=Math.round(nodes.reduce((t,n)=>t+n.pct,0)/nodes.length),st=streak();
+  const marked=Object.keys(P.marks).length;
+  const page=el(`<div class="home">
+   <div class="top"><div class="logo">E</div><div class="title">English · Theme 1</div><div class="spacer"></div>${themeBtn()}</div>
+   <div class="hero"><h1>Education: 60-question practice</h1><p>Six lessons from Theme 1 (Listening, Speaking, Grammar, Reading, Writing and Clubs) plus one final test. Answer, see the explanation straight away, and repeat until every score is full.</p></div>
+   <div class="dash"><div class="ringp" style="--p:${avg}"><span>${avg}%</span></div><div class="meta"><b>Your progress</b><em>🔥 ${st} day${st===1?"":"s"} streak</em>
+     ${cont?`<button class="key go" id="go">${cont.progress?"Continue":"Start"}: ${esc(cont.name)} ▶</button>`:"<span>All done. Great work!</span>"}</div></div>
+   <div class="path">${nodes.map(n=>`<div class="node"><button class="disc" style="--c:${n.c};--cd:${n.cd}" data-l="${n.id}" aria-label="${esc(n.name)}">${n.gl}${next&&n.id===next.id?'<span class="start">START</span>':""}${n.pct?`<svg class="pring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#ffffff55" stroke-width="5"/><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${n.pct*2.89} 289" transform="rotate(-90 50 50)"/></svg>`:""}</button>
+     <div class="nm">${esc(n.name)}</div><div class="sb">${esc(n.sub)} · ${n.pr.best!=null?`Best ${n.pr.best}/${n.pr.total}`:n.progress?"In progress":n.n+" questions"}</div></div>`).join("")}</div>
+   <div class="homefoot">${marked?`<a class="key sq" href="#/saved">★ Saved questions (${marked})</a>`:""}<div>Based on English Theme 1: Education (Freshers’ week, Systems of education, Living and working at university, A Personal Statement).</div></div></div>`);
+  root.appendChild(page);
+  page.querySelectorAll(".disc").forEach(b=>b.onclick=()=>{location.hash="#/lec/"+b.dataset.l});
+  const g=$("#go",page);if(g)g.onclick=()=>{location.hash="#/lec/"+cont.id};
+  $(".themebtn",page).onclick=toggleTheme;
+}
+function savedPage(){
+  document.title="Saved questions";root.innerHTML="";
+  const list=Qs.filter(q=>P.marks[q.id]);
+  const page=el(`<div class="home"><div class="top"><a class="key sq" href="#/">◀ Home</a><div class="title">Saved questions</div><div class="spacer"></div>${themeBtn()}</div>
+   <div class="resbox rlist">${list.length?list.map(q=>`<div class="card ritem"><div class="rq">${esc(q.q)}</div><div class="ra"><b>✔ ${esc(q.opts[0])}</b><br>${esc(q.x)}</div></div>`).join(""):'<div class="card">No saved questions yet. Tap ☆ during a quiz to save one.</div>'}</div></div>`);
+  root.appendChild(page);$(".themebtn",page).onclick=toggleTheme;
+}
+/* ---------- quiz ---------- */
+function newAttempt(id){const qids=shuffle(bySec(id).map(q=>q.id)),orders={};qids.forEach(i=>orders[i]=shuffle(Qs.find(q=>q.id===i).opts.map((_,k)=>k)));return{qids,idx:0,ans:{},orders}}
+const qById=id=>Qs.find(q=>q.id===id);
+function persist(){P.lec[Z.id]=P.lec[Z.id]||{};P.lec[Z.id].attempt=Z.at;save()}
+function startQuiz(id){
+  const name=SEC.find(s=>s[0]===id)[1],pr=P.lec[id]||{};let at=pr.attempt;
+  const n=bySec(id).length;if(!at||at.qids.length!==n||at.idx>=at.qids.length)at=newAttempt(id);
+  Z={id,at,name};markDay();persist();
+  document.title=name+" – English Theme 1";root.innerHTML="";
+  const q=el(`<div class="quiz"><div class="qtop"><button class="x" id="bk" aria-label="Leave quiz">✕</button><div class="pbar"><i id="pb"></i></div><span class="chip fire" id="stk" title="Correct answers in a row">🔥 0</span><span class="chip star" id="scr" title="Correct answers">★ 0</span>${themeBtn()}</div>
+   <div class="split"><div class="qpane" id="qpane"></div></div>
+   <div class="nav"><div class="navin" id="navin"><button class="key" id="nPrev"><span>◀</span><span class="tx">Previous</span></button><div class="mid"><button class="key sq" id="nMark" aria-label="Save this question">☆</button></div><button class="key" id="nNext"><span class="tx" id="nNextT">Skip</span><span>▶</span></button></div></div></div>`);
+  root.appendChild(q);
+  $("#bk").onclick=()=>{location.hash="#/"};$(".themebtn",q).onclick=toggleTheme;
+  $("#nPrev").onclick=()=>{if(Z.at.idx>0){Z.at.idx--;persist();showQ()}};
+  $("#nNext").onclick=next;$("#nMark").onclick=mark;showQ();
+}
+const answered=id=>{const a=Z.at.ans[id];return a&&!a.skipped};
+function stats(){const at=Z.at;let score=0,st=0;at.qids.forEach(i=>{if(at.ans[i]&&at.ans[i].ok)score++});
+  for(let i=at.idx-1;i>=0;i--){const a=at.ans[at.qids[i]];if(a&&a.ok)st++;else break}return{score,st}}
+function setProgress(){const at=Z.at,done=at.qids.filter(answered).length,s=stats();
+  $("#pb").style.width=done/at.qids.length*100+"%";$("#stk").textContent="🔥 "+s.st;$("#scr").textContent="★ "+s.score}
+function showQ(){
+  const at=Z.at,id=at.qids[at.idx],q=qById(id),ord=at.orders[id],a=at.ans[id],ans=answered(id);
+  $("#navin").style.visibility="visible";
+  const pane=$("#qpane");pane.innerHTML="";
+  pane.appendChild(el(`<div><div class="qmeta">Question ${at.idx+1} of ${at.qids.length}${a&&a.skipped?" · skipped earlier":""}<span class="dchip d${q.d}">${LV[q.d]}</span></div><div class="qhead">${esc(q.q)}</div></div>`));
+  const wrap=el('<div class="opts"></div>');
+  ord.forEach((oi,pos)=>{const b=el(`<button class="opt"><span class="l">${"ABCD"[pos]}</span><span>${esc(q.opts[oi])}</span></button>`);
+    if(ans){b.disabled=true;if(oi===a.o)b.classList.add(a.ok?"right":"wrong");else if(oi===0&&!a.ok)b.classList.add("right");else b.classList.add("dim")}
+    else b.onclick=()=>choose(oi);wrap.appendChild(b)});
+  pane.appendChild(wrap);if(ans)feedback(q,a);
+  pane.scrollTop=0;setProgress();nav();
+}
+function feedback(q,a){$("#qpane").appendChild(el(`<div class="fb ${a.ok?"ok":"bad"}"><div class="why"><b class="t">${a.ok?"Correct!":"Not quite"}</b>${a.ok?"":"The correct answer is: "+esc(q.opts[0])+". "}${esc(q.x)}</div></div>`))}
+function choose(oi){const id=Z.at.qids[Z.at.idx],q=qById(id);Z.at.ans[id]={o:oi,ok:oi===0};persist();showQ()}
+function nav(){const at=Z.at,id=at.qids[at.idx],last=at.idx===at.qids.length-1;
+  $("#nPrev").disabled=at.idx===0;$("#nNextT").textContent=answered(id)?(last?"Finish":"Next"):(last?"Finish":"Skip");
+  const m=!!P.marks[id];$("#nMark").textContent=m?"★":"☆";$("#nMark").classList.toggle("on",m)}
+function mark(){const id=Z.at.qids[Z.at.idx];if(P.marks[id])delete P.marks[id];else P.marks[id]=1;save();nav()}
+function next(){const at=Z.at,id=at.qids[at.idx];
+  if(!at.ans[id])at.ans[id]={skipped:true};
+  if(at.idx<at.qids.length-1){at.idx++;persist();showQ()}else finish()}
+function finish(){
+  const at=Z.at,n=at.qids.length,miss=at.qids.filter(i=>!(at.ans[i]&&at.ans[i].ok)),score=n-miss.length;
+  const pr=P.lec[Z.id]=P.lec[Z.id]||{};pr.best=Math.max(pr.best||0,score);pr.total=n;pr.attempt=null;save();
+  document.documentElement.classList.remove("inquiz");
+  $("#pb").style.width="100%";$("#navin").style.visibility="hidden";
+  const pane=$("#qpane");pane.innerHTML="";const pct=Math.round(score/n*100);
+  const msg=pct===100?"Perfect score!":pct>=80?"Excellent work.":pct>=60?"Good job. Review the ones you missed.":"Keep practising. Read the explanations and try again.";
+  pane.appendChild(el(`<div class="card" style="text-align:center"><div class="score">${score}<span style="font-size:28px;color:var(--mut)"> / ${n}</span></div><p style="margin-top:8px;font-size:18px">${pct}% · ${msg}</p>
+   <div class="row" style="justify-content:center;margin-top:14px"><button class="key go big" id="again">↻ Try again</button><a class="key big" href="#/">Home</a></div></div>`));
+  if(miss.length){pane.appendChild(el(`<div class="sec">Review (${miss.length} to improve)</div>`));
+    const list=el('<div class="rlist"></div>');
+    miss.forEach(i=>{const q=qById(i),a=at.ans[i];list.appendChild(el(`<div class="card ritem"><div class="rq">${esc(q.q)}</div><div class="ra">${a&&a.o!=null?`<s>${esc(q.opts[a.o])}</s><br>`:"<i>Skipped</i><br>"}<b>✔ ${esc(q.opts[0])}</b><br>${esc(q.x)}</div></div>`))});
+    pane.appendChild(list)}
+  $("#again").onclick=()=>{P.lec[Z.id].attempt=null;save();document.documentElement.classList.add("inquiz");startQuiz(Z.id)};
+  pane.scrollTop=0;
+}
+route();
+})();
+
+</script>
+</body>
+</html>
